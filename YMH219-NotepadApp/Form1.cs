@@ -9,16 +9,32 @@ namespace YMH219_NotepadApp
     {
         private readonly NotDeposu _depo = new NotDeposu();
         private List<Not> _notlar = new List<Not>();
-        private Not? _aktifNot;
+        private Not _aktifNot;
 
-        private ListBox lstNotlar = null!;
-        private TextBox txtBaslik = null!;
-        private RichTextBox rtbIcerik = null!;
-        private Button btnYeni = null!;
-        private Button btnKaydet = null!;
-        private Button btnSil = null!;
-        private Button btnTxtAktar = null!;
-        private Label lblTarih = null!;
+        private Panel pnlUstBar;
+        private Label lblBaslikUst;
+        private Label lblAramaEtiket;
+        private TextBox txtArama;
+        private ListBox lstNotlar;
+        private Label lblNotBaslikEtiket;
+        private TextBox txtBaslik;
+        private Label lblIcerikEtiket;
+        private RichTextBox rtbIcerik;
+        private Button btnYeni;
+        private Button btnKaydet;
+        private Button btnSil;
+        private Button btnTxtAktar;
+        private Label lblTarih;
+
+        private readonly Color ArkaPlanKremSari = Color.FromArgb(255, 251, 232);
+        private readonly Color UstBarAltinSari = Color.FromArgb(255, 214, 51);
+        private readonly Color KoyuYaziRengi = Color.FromArgb(46, 39, 12);
+        private readonly Color GirdiArkaPlan = Color.FromArgb(255, 255, 248);
+        private readonly Color KenarlikSari = Color.FromArgb(235, 190, 25);
+        private readonly Color ListeSeciliSari = Color.FromArgb(255, 229, 120);
+        private readonly Color ButonSari = Color.FromArgb(255, 204, 29);
+        private readonly Color ButonVurguSari = Color.FromArgb(245, 178, 0);
+        private readonly Color ButonSilKirmiziSari = Color.FromArgb(255, 224, 130);
 
         public Form1()
         {
@@ -29,80 +45,159 @@ namespace YMH219_NotepadApp
         private void ArayuzuOlustur()
         {
             this.Text = "Not Defteri - YMH 219";
-            this.Size = new Size(820, 520);
+            this.Size = new Size(880, 560);
+            this.MinimumSize = new Size(820, 520);
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.BackColor = ArkaPlanKremSari;
+            this.ForeColor = KoyuYaziRengi;
+            this.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+
+            pnlUstBar = new Panel
+            {
+                Location = new Point(0, 0),
+                Size = new Size(880, 46),
+                BackColor = UstBarAltinSari,
+                Dock = DockStyle.Top
+            };
+
+            lblBaslikUst = new Label
+            {
+                Location = new Point(16, 11),
+                Size = new Size(420, 24),
+                Text = "Sarı Not Defteri • YMH 219",
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = KoyuYaziRengi,
+                BackColor = Color.Transparent
+            };
+            pnlUstBar.Controls.Add(lblBaslikUst);
+
+            lblAramaEtiket = new Label
+            {
+                Location = new Point(16, 58),
+                Size = new Size(250, 20),
+                Text = "Başlık veya İçerikte Ara:",
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = KoyuYaziRengi
+            };
+
+            txtArama = new TextBox
+            {
+                Location = new Point(16, 80),
+                Size = new Size(250, 28),
+                BackColor = GirdiArkaPlan,
+                ForeColor = KoyuYaziRengi,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            txtArama.TextChanged += txtArama_TextChanged;
 
             lstNotlar = new ListBox
             {
-                Location = new Point(15, 15),
-                Size = new Size(240, 445)
+                Location = new Point(16, 116),
+                Size = new Size(250, 382),
+                BackColor = GirdiArkaPlan,
+                ForeColor = KoyuYaziRengi,
+                BorderStyle = BorderStyle.FixedSingle,
+                ItemHeight = 24
             };
             lstNotlar.SelectedIndexChanged += lstNotlar_SelectedIndexChanged;
 
+            lblNotBaslikEtiket = new Label
+            {
+                Location = new Point(286, 58),
+                Size = new Size(560, 20),
+                Text = "Not Başlığı",
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = KoyuYaziRengi
+            };
+
             txtBaslik = new TextBox
             {
-                Location = new Point(275, 15),
-                Size = new Size(510, 28),
-                PlaceholderText = "Not başlığı girin..."
+                Location = new Point(286, 80),
+                Size = new Size(560, 30),
+                BackColor = GirdiArkaPlan,
+                ForeColor = KoyuYaziRengi,
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            lblIcerikEtiket = new Label
+            {
+                Location = new Point(286, 118),
+                Size = new Size(560, 20),
+                Text = "Not İçeriği",
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = KoyuYaziRengi
             };
 
             rtbIcerik = new RichTextBox
             {
-                Location = new Point(275, 52),
-                Size = new Size(510, 325)
+                Location = new Point(286, 140),
+                Size = new Size(560, 275),
+                BackColor = GirdiArkaPlan,
+                ForeColor = KoyuYaziRengi,
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Regular),
+                BorderStyle = BorderStyle.FixedSingle
             };
 
             lblTarih = new Label
             {
-                Location = new Point(275, 385),
-                Size = new Size(510, 22),
-                Text = "Yeni Not"
+                Location = new Point(286, 422),
+                Size = new Size(560, 24),
+                Text = "Durum: Yeni Not",
+                Font = new Font("Segoe UI", 9F, FontStyle.Italic),
+                ForeColor = Color.FromArgb(110, 88, 12)
             };
 
-            btnYeni = new Button
-            {
-                Location = new Point(275, 415),
-                Size = new Size(115, 35),
-                Text = "Yeni Not"
-            };
+            btnYeni = ButonOlustur("Yeni Not", new Point(286, 456), new Size(125, 42), ButonSari);
             btnYeni.Click += btnYeni_Click;
 
-            btnKaydet = new Button
-            {
-                Location = new Point(400, 415),
-                Size = new Size(115, 35),
-                Text = "Kaydet"
-            };
+            btnKaydet = ButonOlustur("Kaydet", new Point(421, 456), new Size(125, 42), ButonVurguSari);
             btnKaydet.Click += btnKaydet_Click;
 
-            btnSil = new Button
-            {
-                Location = new Point(525, 415),
-                Size = new Size(115, 35),
-                Text = "Sil"
-            };
+            btnSil = ButonOlustur("Sil", new Point(556, 456), new Size(125, 42), ButonSilKirmiziSari);
             btnSil.Click += btnSil_Click;
 
-            btnTxtAktar = new Button
-            {
-                Location = new Point(650, 415),
-                Size = new Size(135, 35),
-                Text = ".txt Dışa Aktar"
-            };
+            btnTxtAktar = ButonOlustur(".txt Dışa Aktar", new Point(691, 456), new Size(155, 42), ButonSari);
             btnTxtAktar.Click += btnTxtAktar_Click;
 
             this.Controls.AddRange(new Control[]
             {
-                lstNotlar, txtBaslik, rtbIcerik, lblTarih,
+                pnlUstBar,
+                lblAramaEtiket, txtArama, lstNotlar,
+                lblNotBaslikEtiket, txtBaslik,
+                lblIcerikEtiket, rtbIcerik,
+                lblTarih,
                 btnYeni, btnKaydet, btnSil, btnTxtAktar
             });
 
             this.Load += Form1_Load;
         }
 
-        private void Form1_Load(object? sender, EventArgs e)
+        private Button ButonOlustur(string metin, Point konum, Size boyut, Color arkaPlan)
         {
-            _notlar = _depo.Yukle(out string? uyari);
+            return new Button
+            {
+                Text = metin,
+                Location = konum,
+                Size = boyut,
+                BackColor = arkaPlan,
+                ForeColor = KoyuYaziRengi,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                FlatAppearance =
+                {
+                    BorderColor = KenarlikSari,
+                    BorderSize = 1,
+                    MouseOverBackColor = ListeSeciliSari
+                }
+            };
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            string uyari;
+            _notlar = _depo.Yukle(out uyari);
             if (!string.IsNullOrEmpty(uyari))
             {
                 MessageBox.Show(uyari, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -113,20 +208,33 @@ namespace YMH219_NotepadApp
 
         private void ListeyiYenile()
         {
+            string filtre = txtArama != null ? txtArama.Text.Trim() : string.Empty;
+
+            List<Not> gosterilecekNotlar = string.IsNullOrWhiteSpace(filtre)
+                ? _notlar
+                : _notlar.FindAll(n =>
+                    (n.Baslik != null && n.Baslik.IndexOf(filtre, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    (n.Icerik != null && n.Icerik.IndexOf(filtre, StringComparison.OrdinalIgnoreCase) >= 0));
+
             lstNotlar.DataSource = null;
-            lstNotlar.DataSource = _notlar;
+            lstNotlar.DataSource = gosterilecekNotlar;
         }
 
-        private void btnYeni_Click(object? sender, EventArgs e)
+        private void txtArama_TextChanged(object sender, EventArgs e)
+        {
+            ListeyiYenile();
+        }
+
+        private void btnYeni_Click(object sender, EventArgs e)
         {
             _aktifNot = null;
             txtBaslik.Clear();
             rtbIcerik.Clear();
-            lblTarih.Text = "Yeni Not";
+            lblTarih.Text = "Durum: Yeni Not";
             txtBaslik.Focus();
         }
 
-        private void btnKaydet_Click(object? sender, EventArgs e)
+        private void btnKaydet_Click(object sender, EventArgs e)
         {
             string baslik = txtBaslik.Text.Trim();
             string icerik = rtbIcerik.Text;
@@ -141,7 +249,7 @@ namespace YMH219_NotepadApp
 
             if (_aktifNot == null)
             {
-                var yeniNot = new Not
+                Not yeniNot = new Not
                 {
                     Baslik = baslik,
                     Icerik = icerik,
@@ -158,10 +266,11 @@ namespace YMH219_NotepadApp
                 _aktifNot.DuzenlenmeTarihi = simdi;
             }
 
-            if (_depo.Kaydet(_notlar, out string? hata))
+            string hata;
+            if (_depo.Kaydet(_notlar, out hata))
             {
                 ListeyiYenile();
-                lblTarih.Text = $"Oluşturma: {_aktifNot.OlusturulmaTarihi:g} | Düzenleme: {_aktifNot.DuzenlenmeTarihi:g}";
+                lblTarih.Text = string.Format("Oluşturma: {0:g}  |  Düzenleme: {1:g}", _aktifNot.OlusturulmaTarihi, _aktifNot.DuzenlenmeTarihi);
                 MessageBox.Show("Not kaydedildi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
@@ -170,18 +279,19 @@ namespace YMH219_NotepadApp
             }
         }
 
-        private void lstNotlar_SelectedIndexChanged(object? sender, EventArgs e)
+        private void lstNotlar_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (lstNotlar.SelectedItem is Not secili)
+            Not secili = lstNotlar.SelectedItem as Not;
+            if (secili != null)
             {
                 _aktifNot = secili;
                 txtBaslik.Text = secili.Baslik;
                 rtbIcerik.Text = secili.Icerik;
-                lblTarih.Text = $"Oluşturma: {secili.OlusturulmaTarihi:g} | Düzenleme: {secili.DuzenlenmeTarihi:g}";
+                lblTarih.Text = string.Format("Oluşturma: {0:g}  |  Düzenleme: {1:g}", secili.OlusturulmaTarihi, secili.DuzenlenmeTarihi);
             }
         }
 
-        private void btnSil_Click(object? sender, EventArgs e)
+        private void btnSil_Click(object sender, EventArgs e)
         {
             if (_aktifNot == null)
             {
@@ -190,12 +300,13 @@ namespace YMH219_NotepadApp
             }
 
             _notlar.Remove(_aktifNot);
-            _depo.Kaydet(_notlar, out _);
+            string silmeHatasi;
+            _depo.Kaydet(_notlar, out silmeHatasi);
             btnYeni_Click(sender, e);
             ListeyiYenile();
         }
 
-        private void btnTxtAktar_Click(object? sender, EventArgs e)
+        private void btnTxtAktar_Click(object sender, EventArgs e)
         {
             if (_aktifNot == null)
             {
@@ -203,21 +314,22 @@ namespace YMH219_NotepadApp
                 return;
             }
 
-            using var dialog = new SaveFileDialog
+            using (SaveFileDialog dialog = new SaveFileDialog())
             {
-                Filter = "Metin Dosyası (*.txt)|*.txt",
-                FileName = $"{_aktifNot.Baslik}.txt"
-            };
+                dialog.Filter = "Metin Dosyası (*.txt)|*.txt";
+                dialog.FileName = string.Format("{0}.txt", _aktifNot.Baslik);
 
-            if (dialog.ShowDialog() == DialogResult.OK)
-            {
-                if (_depo.TxtDisaAktar(_aktifNot, dialog.FileName, out string? hata))
+                if (dialog.ShowDialog() == DialogResult.OK)
                 {
-                    MessageBox.Show("Not .txt dosyası olarak dışa aktarıldı.", "Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                else
-                {
-                    MessageBox.Show(hata, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    string hata;
+                    if (_depo.TxtDisaAktar(_aktifNot, dialog.FileName, out hata))
+                    {
+                        MessageBox.Show("Not .txt dosyası olarak dışa aktarıldı.", "Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show(hata, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
             }
         }
